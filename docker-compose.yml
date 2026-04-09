@@ -1,22 +1,56 @@
+version: '3.8'
+
 services:
+  # Frontend: React app
   frontend:
-    # TODO: Add frontend service
+    build:
+      context: ./frontend
+      dockerfile: dockerfile
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    networks:
+      - app-net
+    depends_on:
+      - haproxy
 
-  backend:
-    # TODO: Add backend service
+  # Backend 1
+  backend1:
+    build:
+      context: ./backend
+      dockerfile: dockerfile
+    container_name: backend1
+    environment:
+      - HOSTNAME=backend1
+    networks:
+      - app-net
 
+  # Backend 2
+  backend2:
+    build:
+      context: ./backend
+      dockerfile: dockerfile
+    container_name: backend2
+    environment:
+      - HOSTNAME=backend2
+    networks:
+      - app-net
+
+  # HAProxy (balanceador de carga)
   haproxy:
     image: haproxy:2.8
+    container_name: haproxy
     volumes:
       - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
     ports:
       - "80:80"
     depends_on:
-      - frontend
-      - backend
+      - backend1
+      - backend2
     networks:
       - app-net
 
 networks:
   app-net:
     driver: bridge
+

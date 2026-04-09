@@ -3,46 +3,37 @@ import { useEffect, useState } from "react";
 
 function App() {
   const [message, setMessage] = useState("Cargando...");
+  const [hostname, setHostname] = useState("N/A");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Llamar al backend a través de HAProxy en /api/hello
     fetch("/api/hello")
       .then((res) => res.json())
-      .then((data) => setMessage(data.message))
-      .catch((err) => setMessage("Fallo en la llamada a la API"));
+      .then((data) => {
+        setMessage(data.message);
+        setHostname(data.hostname);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setMessage("Error al conectar con el backend");
+        setLoading(false);
+      });
   }, []);
 
-  const styles = {
-    wrapper: {
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      height: "100vh",
-      background: "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)",
-      color: "white",
-      fontFamily: '"Inter", sans-serif',
-      textAlign: "center",
-      padding: "2rem",
-    },
-    heading: {
-      fontSize: "3rem",
-      marginBottom: "1rem",
-      letterSpacing: "1px",
-    },
-    message: {
-      fontSize: "1.5rem",
-      background: "rgba(255,255,255,0.1)",
-      padding: "1rem 2rem",
-      borderRadius: "12px",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-      backdropFilter: "blur(5px)",
-    },
-  };
-
   return (
-    <div style={styles.wrapper}>
-      <h1 style={styles.heading}>🚀 React + FastAPI + HAProxy</h1>
-      <p style={styles.message}>{message}</p>
+    <div style={{ textAlign: "center", padding: "3rem", fontFamily: "Arial, sans-serif" }}>
+      <h1>React + FastAPI + HAProxy</h1>
+      {loading ? (
+        <p>Cargando...</p>
+      ) : (
+        <div style={{ marginTop: "2rem" }}>
+          <p style={{ fontSize: "1.2rem" }}>{message}</p>
+          <p style={{ fontSize: "1rem", color: "#666" }}>
+            Contenedor: <strong>{hostname}</strong>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

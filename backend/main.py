@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import os
 
 app = FastAPI()
 
+# Permitir requests desde cualquier origen (para que el frontend pueda llamar al backend)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -13,4 +15,9 @@ app.add_middleware(
 
 @app.get("/api/hello")
 def read_hello():
-    return {"message": "Hello from FastAPI!"}
+    # Obtener el nombre del contenedor (hostname)
+    hostname = os.gethostname()
+    return {
+        "message": "Hola desde FastAPI!",
+        "hostname": hostname
+    }
